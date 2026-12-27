@@ -15,8 +15,16 @@ permissions:
 
 jobs:
   build-android:
-    name: Build Android APK and AAB
+    name: Build Android ${{ matrix.label }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: APK
+            exportType: androidPackage
+          - label: AAB
+            exportType: androidAppBundle
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,16 +39,13 @@ jobs:
           projectPath: .
           unityVersion: 2022.3.62f1
           targetPlatform: Android
-          buildMethod: ''
-          androidAppBundle: true
+          androidExportType: ${{ matrix.exportType }}
           allowDirtyBuild: false
 
-      - name: Upload build artifacts
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BMW-Redline-Racer-Android
-          path: |
-            build/Android/**/*.apk
-            build/Android/**/*.aab
+          name: BMW-Redline-Racer-${{ matrix.label }}
+          path: build/Android
           if-no-files-found: error
           retention-days: 14

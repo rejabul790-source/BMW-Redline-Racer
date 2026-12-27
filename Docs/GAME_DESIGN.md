@@ -1,44 +1,33 @@
-# BMW Redline Racer — Game Design Plan
+# BMW Redline Racer — Godot 4 Game Design
 
-## Vision
-A high-quality, mobile-optimized 3D open-world racing game built with Unity. Android is the first target. Use original or properly licensed vehicle designs, branding, sounds, and environments. Commercial use of BMW names/logos requires permission.
+## Product direction
+A mobile-first 3D racing game. Build and test one complete playable race loop first; expand to an open world only after the core driving, touch controls, performance and progression are stable.
 
-## Core features
-- Main menu, garage, vehicle selection, upgrades, customization
-- Rigidbody vehicle handling, chase camera, later cockpit camera
-- Open world: city, coastal highway, mountain, desert, forest
-- Career progression with 70+ planned events
-- Free roam, time trial, drift, checkpoint, stunt, championships
-- Traffic and rival AI
-- Mobile touch UI, settings, save/profile, results/rewards
+## Current playable slice
+- One procedural road course.
+- One placeholder player car with collision and chase camera.
+- Keyboard and on-screen touch controls.
+- Speed HUD.
+- Ten sequential checkpoints and a timed finish.
 
-## 70+ event plan
-- 1–10: driving school and beginner races
-- 11–20: city circuits and sprint races
-- 21–30: highway and regional championships
-- 31–40: drift and precision challenges
-- 41–50: time trials, checkpoints, stunt events
-- 51–60: advanced mixed-surface races
-- 61–70: elite championship and final rival series
-- 71+: post-launch events
+## Core systems to build next
+1. Main menu, pause, restart and results.
+2. Race countdown, checkpoint validation, lap/time trial rules.
+3. Garage, vehicle selection, upgrades and customization.
+4. Audio, engine response, tire effects, braking and nitro.
+5. Traffic and rival AI.
+6. Save/profile, currency, rewards and unlocks.
+7. Additional race modes: sprint, circuit, drift and time trial.
+8. Open-world regions: city, highway, mountain and desert.
+9. Streaming, LOD, occlusion, scalable graphics and mobile profiling.
 
-## Main screens
-Splash/loading, main menu, garage, upgrades/customization, world map, event selection, race HUD, pause, results/rewards, settings, profile/save.
+## Content targets
+- First milestone: 1 fully playable race course and 1 controllable car.
+- Next milestone: 3–5 original cars and 15–20 varied events.
+- Long-term target: 70+ events across several regions.
 
-## Milestones
-1. Unity project bootstrap and input
-2. One drivable prototype car and camera
-3. HUD, pause, settings, save
-4. First race scene and event loop
-5. Garage and upgrade data
-6. First open-world region
-7. Traffic and rival AI
-8. Remaining regions and event data
-9. Audio, effects, polish
-10. Android profiling, QA, signing, store preparation
+## Quality gates
+A feature is not complete until it is implemented, validated in Godot, included in a successful Android export, and tested on a physical Android device. Keep placeholder content clearly identified. Do not claim open-world, AI, multiplayer or production-ready graphics until implemented and tested.
 
-## Quality
-Use scalable quality presets, LODs, occlusion, texture/audio compression, object pooling, save versioning, and physical-device profiling. A feature is complete only after implementation, build, and testing.
-
-## Scope note
-This document is a design plan, not a completed playable game.
+## Branding and assets
+Use original or properly licensed vehicle designs, logos, sounds and environments. Commercial use of BMW names or logos requires permission.

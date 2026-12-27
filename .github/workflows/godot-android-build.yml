@@ -58,7 +58,7 @@ jobs:
       - name: Validate project
         run: godot --headless --editor --path . --quit
 
-      - name: Configure temporary Android debug keystore
+      - name: Configure Android debug signing
         run: |
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v \
@@ -68,14 +68,16 @@ jobs:
             -alias androiddebugkey \
             -dname "CN=Android Debug,O=Android,C=US" \
             -keyalg RSA -keysize 2048 -validity 10000
+          cat >> export_presets.cfg <<EOF
+          keystore/debug="$HOME/.android/debug.keystore"
+          keystore/debug_user="androiddebugkey"
+          keystore/debug_password="android"
+          EOF
 
       - name: Export Android APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.HOME }}/.android/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
+          godot --headless --editor --path . --quit
           godot --headless --path . --export-debug "Android" build/BMW-Redline-Racer.apk
           test -s build/BMW-Redline-Racer.apk
 

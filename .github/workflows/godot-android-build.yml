@@ -1,0 +1,38 @@
+name: Godot Android APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'project.godot'
+      - 'Scenes/**'
+      - 'Scripts/**'
+      - 'Assets/**'
+      - 'export_presets.cfg'
+      - '.github/workflows/godot-android-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate Godot project
+        run: godot --headless --path . --editor --quit
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/BMW-Redline-Racer.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BMW-Redline-Racer-APK
+          path: build/BMW-Redline-Racer.apk
+          if-no-files-found: error
+          retention-days: 14

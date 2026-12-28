@@ -8,7 +8,6 @@ on:
       - 'project.godot'
       - 'Scenes/**'
       - 'Scripts/**'
-      - 'Assets/**'
       - 'export_presets.cfg'
       - '.github/workflows/godot-android-build.yml'
 
@@ -36,9 +35,6 @@ jobs:
         run: |
           set -euo pipefail
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          # sdkmanager exits after accepting the licenses; the `yes` process
-          # can receive SIGPIPE when the prompt closes. Do not let that
-          # harmless upstream SIGPIPE fail the Actions step.
           set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
           LICENSE_STATUS=$?
@@ -49,7 +45,7 @@ jobs:
           fi
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;27.2.12479018"
 
-      - name: Install Godot 4.4.1 and matching export templates
+      - name: Install Godot and matching Android export templates
         shell: bash
         run: |
           set -euo pipefail
@@ -66,11 +62,32 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android"
-          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
-          test -s "$HOME/.android/debug.keystore"
-          cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/debug.keystore"
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          test -s "$RUNNER_TEMP/debug.keystore"
 
-      - name: Configure Godot Android export paths
+      - name: Inject CI signing values into Android export preset
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("export_presets.cfg")
+          text = path.read_text()
+          marker = "[preset.0.options]"
+          if marker not in text:
+              raise SystemExit("Android export preset options section is missing")
+          before, after = text.split(marker, 1)
+          keys = {
+              "keystore/debug": 'keystore/debug="' + str(Path(__import__("os").environ["RUNNER_TEMP"]) / "debug.keystore") + '"',
+              "keystore/debug_user": 'keystore/debug_user="androiddebugkey"',
+              "keystore/debug_password": 'keystore/debug_password="android"',
+          }
+          lines = [line for line in after.splitlines() if not any(line.startswith(k + "=") for k in keys)]
+          path.write_text(before + marker + "\n" + "\n".join(keys.values()) + "\n" + "\n".join(lines).lstrip("\n"))
+          PY
+          grep -E '^keystore/debug(_user|_password)?=' export_presets.cfg
+
+      - name: Configure Godot Android SDK and Java paths
         shell: bash
         run: |
           set -euo pipefail
@@ -80,11 +97,7 @@ jobs:
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
           EOF
-          test -d "$ANDROID_HOME/platform-tools"
           test -d "$ANDROID_HOME/platforms/android-35"
           test -d "$ANDROID_HOME/ndk/27.2.12479018"
           test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
@@ -99,20 +112,13 @@ jobs:
 
       - name: Export Android APK
         shell: bash
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           set -euo pipefail
           mkdir -p build
-          cp "$HOME/.android/debug.keystore" "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
-          test -s "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
-          test -d "$ANDROID_HOME/platforms/android-35"
-          test -d "$ANDROID_HOME/ndk/27.2.12479018"
-          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -s "$RUNNER_TEMP/debug.keystore"
           godot --headless --verbose --path . --export-debug "Android" build/BMW-Redline-Racer.apk
           test -s build/BMW-Redline-Racer.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/BMW-Redline-Racer.apk | grep -F "com.risetowin.bmwredlineracer"
           ls -lh build/BMW-Redline-Racer.apk
 
       - name: Upload APK artifact

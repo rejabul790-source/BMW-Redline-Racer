@@ -62,8 +62,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.android"
-          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
-          test -s "$RUNNER_TEMP/debug.keystore"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          test -s "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
 
       - name: Inject CI signing values into Android export preset
         shell: bash
@@ -78,7 +79,7 @@ jobs:
               raise SystemExit("Android export preset options section is missing")
           before, after = text.split(marker, 1)
           keys = {
-              "keystore/debug": 'keystore/debug="' + str(Path(__import__("os").environ["RUNNER_TEMP"]) / "debug.keystore") + '"',
+              "keystore/debug": 'keystore/debug="' + str(Path.home() / ".android" / "debug.keystore") + '"',
               "keystore/debug_user": 'keystore/debug_user="androiddebugkey"',
               "keystore/debug_password": 'keystore/debug_password="android"',
           }
@@ -86,6 +87,20 @@ jobs:
           path.write_text(before + marker + "\n" + "\n".join(keys.values()) + "\n" + "\n".join(lines).lstrip("\n"))
           PY
           grep -E '^keystore/debug(_user|_password)?=' export_presets.cfg
+          python3 - <<'PY'
+          from pathlib import Path
+          text = Path("export_presets.cfg").read_text()
+          required = {
+              'keystore/debug': str(Path.home() / ".android" / "debug.keystore"),
+              'keystore/debug_user': 'androiddebugkey',
+              'keystore/debug_password': 'android',
+          }
+          for key, expected in required.items():
+              line = next((x for x in text.splitlines() if x.startswith(key + '=')), None)
+              if line is None or expected not in line:
+                  raise SystemExit(f"Android signing preset mismatch: {key}")
+          print("Android debug signing preset verified.")
+          PY
 
       - name: Configure Godot Android SDK and Java paths
         shell: bash
@@ -115,7 +130,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          test -s "$RUNNER_TEMP/debug.keystore"
+          test -s "$HOME/.android/debug.keystore"
           godot --headless --verbose --path . --export-debug "Android" build/BMW-Redline-Racer.apk
           test -s build/BMW-Redline-Racer.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/BMW-Redline-Racer.apk | grep -F "com.risetowin.bmwredlineracer"

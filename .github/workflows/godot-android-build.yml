@@ -68,6 +68,7 @@ jobs:
           mkdir -p "$HOME/.android"
           keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           test -s "$HOME/.android/debug.keystore"
+          cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/debug.keystore"
 
       - name: Configure Godot Android export paths
         shell: bash
@@ -79,7 +80,7 @@ jobs:
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
@@ -105,21 +106,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/debug.keystore"
+          cp "$HOME/.android/debug.keystore" "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
           test -s "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
-          # Put signing values directly in the export preset as well as the documented
-          # environment overrides, so headless export cannot depend on GUI editor state.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("export_presets.cfg")
-          s = p.read_text()
-          marker = 'package/signed=true'
-          assert marker in s, "Android signing option missing from export preset"
-          s = s.replace(marker, marker + '\nkeystore/debug="' + __import__("os").environ["GODOT_ANDROID_KEYSTORE_DEBUG_PATH"] + '"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"')
-          p.write_text(s)
-          PY
-          test -d "$ANDROID_HOME/ndk/23.2.8568313"
-          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -d "$ANDROID_HOME/ndk/27.2.12479018"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
           godot --headless --verbose --path . --export-debug "Android" build/BMW-Redline-Racer.apk
           test -s build/BMW-Redline-Racer.apk
           ls -lh build/BMW-Redline-Racer.apk

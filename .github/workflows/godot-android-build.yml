@@ -47,7 +47,7 @@ jobs:
             echo "Android SDK license acceptance failed with status $LICENSE_STATUS"
             exit "$LICENSE_STATUS"
           fi
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;27.2.12479018"
 
       - name: Install Godot 4.4.1 and matching export templates
         shell: bash
@@ -84,7 +84,9 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
           test -d "$ANDROID_HOME/platform-tools"
-          test -d "$ANDROID_HOME/platforms/android-34"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -d "$ANDROID_HOME/ndk/27.2.12479018"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
           test -x "$JAVA_HOME/bin/java"
 
       - name: Validate Godot project

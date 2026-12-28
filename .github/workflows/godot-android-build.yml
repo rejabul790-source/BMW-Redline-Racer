@@ -105,6 +105,19 @@ jobs:
           mkdir -p build
           cp "$HOME/.android/debug.keystore" "$RUNNER_TEMP/debug.keystore"
           test -s "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
+          # Put signing values directly in the export preset as well as the documented
+          # environment overrides, so headless export cannot depend on GUI editor state.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("export_presets.cfg")
+          s = p.read_text()
+          marker = 'package/signed=true'
+          assert marker in s, "Android signing option missing from export preset"
+          s = s.replace(marker, marker + '\nkeystore/debug="' + __import__("os").environ["GODOT_ANDROID_KEYSTORE_DEBUG_PATH"] + '"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"')
+          p.write_text(s)
+          PY
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt"
           godot --headless --verbose --path . --export-debug "Android" build/BMW-Redline-Racer.apk
           test -s build/BMW-Redline-Racer.apk
           ls -lh build/BMW-Redline-Racer.apk

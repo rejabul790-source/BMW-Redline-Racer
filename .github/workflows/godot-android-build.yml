@@ -143,7 +143,10 @@ jobs:
             exit 1
           fi
           test -s build/BMW-Redline-Racer.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/BMW-Redline-Racer.apk | grep -F "com.risetowin.bmwredlineracer"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/BMW-Redline-Racer.apk | tee apk-badging.txt
+          grep -F "package: name='com.risetowin.bmwredlineracer'" apk-badging.txt
+          grep -E "^sdkVersion:|^targetSdkVersion:|^native-code:" apk-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs build/BMW-Redline-Racer.apk
           ls -lh build/BMW-Redline-Racer.apk
 
       - name: Upload APK artifact

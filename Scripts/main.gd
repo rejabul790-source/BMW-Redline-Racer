@@ -10,6 +10,12 @@ var passed_checkpoints := 0
 var race_started := false
 var race_finished := false
 var elapsed := 0.0
+var ui_layer: CanvasLayer
+var screen_root: Control
+var hud_root: Control
+var current_screen := "menu"
+var selected_season := 1
+var selected_event := 1
 
 func _ready() -> void:
     _make_world()
@@ -17,6 +23,8 @@ func _ready() -> void:
     _make_car()
     _make_checkpoints()
     _make_hud()
+    player.set_physics_process(false)
+    _show_main_menu()
 
 func _process(delta: float) -> void:
     if race_started and not race_finished:
@@ -27,6 +35,8 @@ func _process(delta: float) -> void:
         race_label.text = "CHECKPOINTS  %02d / %02d" % [passed_checkpoints, CHECKPOINT_COUNT]
     if race_finished and result_label:
         result_label.text = "FINISH!  TIME  %05.2f s" % elapsed
+        if current_screen == "race":
+            _show_results()
 
 func _make_world() -> void:
     var environment := WorldEnvironment.new()
@@ -197,29 +207,199 @@ func _on_checkpoint_entered(body: Node3D, index: int) -> void:
         race_finished = true
 
 func _make_hud() -> void:
-    var layer := CanvasLayer.new()
-    add_child(layer)
+    ui_layer = CanvasLayer.new()
+    add_child(ui_layer)
+    hud_root = Control.new()
+    hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    hud_root.visible = false
+    ui_layer.add_child(hud_root)
 
     speed_label = Label.new()
-    speed_label.position = Vector2(24, 18)
-    speed_label.add_theme_font_size_override("font_size", 30)
-    layer.add_child(speed_label)
+    speed_label.position = Vector2(28, 22)
+    speed_label.add_theme_font_size_override("font_size", 34)
+    speed_label.add_theme_color_override("font_color", Color(1, 1, 1))
+    hud_root.add_child(speed_label)
 
     race_label = Label.new()
-    race_label.position = Vector2(24, 58)
-    race_label.add_theme_font_size_override("font_size", 22)
-    layer.add_child(race_label)
+    race_label.position = Vector2(30, 68)
+    race_label.add_theme_font_size_override("font_size", 21)
+    race_label.add_theme_color_override("font_color", Color(1, 0.78, 0.18))
+    hud_root.add_child(race_label)
 
     result_label = Label.new()
-    result_label.position = Vector2(24, 100)
+    result_label.position = Vector2(30, 110)
     result_label.add_theme_font_size_override("font_size", 26)
-    result_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.2))
-    layer.add_child(result_label)
+    result_label.add_theme_color_override("font_color", Color(1, 0.82, 0.2))
+    hud_root.add_child(result_label)
 
-    _add_touch_button(layer, "◀", Vector2(22, -150), Vector2(105, 105), "steer_left")
-    _add_touch_button(layer, "▶", Vector2(138, -150), Vector2(105, 105), "steer_right")
-    _add_touch_button(layer, "BRAKE", Vector2(-255, -150), Vector2(112, 105), "brake")
-    _add_touch_button(layer, "GAS", Vector2(-130, -150), Vector2(112, 105), "accelerate")
+    _add_touch_button(hud_root, "◀", Vector2(22, -150), Vector2(105, 105), "steer_left")
+    _add_touch_button(hud_root, "▶", Vector2(138, -150), Vector2(105, 105), "steer_right")
+    _add_touch_button(hud_root, "BRAKE", Vector2(-255, -150), Vector2(112, 105), "brake")
+    _add_touch_button(hud_root, "GAS", Vector2(-130, -150), Vector2(112, 105), "accelerate")
+    var pause_button := Button.new()
+    pause_button.text = "Ⅱ"
+    pause_button.position = Vector2(1180, 22)
+    pause_button.size = Vector2(64, 56)
+    _style_button(pause_button, true)
+    pause_button.pressed.connect(_show_pause)
+    hud_root.add_child(pause_button)
+
+func _show_main_menu() -> void:
+    _show_screen("menu", "REDLINE RACER", "CLASSIC LUXURY • HIGH-SPEED CAREER")
+    _add_screen_button("CAREER", _show_seasons, true)
+    _add_screen_button("QUICK RACE", _start_race, false)
+    _add_screen_button("GARAGE", _show_garage, false)
+    _add_screen_button("SETTINGS", _show_settings, false)
+    _add_screen_footer("SEASON 1  •  CLASSIC ROADS     |     SEASON 2  •  NIGHT RUNS")
+
+func _show_seasons() -> void:
+    _show_screen("seasons", "SELECT YOUR SEASON", "TWO CLASSIC CAMPAIGNS • MORE CONTENT UNLOCKS AS YOU RACE")
+    _add_screen_button("SEASON 1  |  CLASSIC ROADS  |  EVENTS 01–20", func(): selected_season = 1; _show_events(), true)
+    _add_screen_button("SEASON 2  |  NIGHT RUNS  |  EVENTS 21–40", func(): selected_season = 2; _show_events(), false)
+    _add_screen_button("BACK TO MAIN MENU", _show_main_menu, false)
+
+func _show_events() -> void:
+    _show_screen("events", "SEASON %d EVENTS" % selected_season, "SELECT AN EVENT • CHECKPOINT SPRINT")
+    for event_no in range(1, 21):
+        var event_id := event_no + (selected_season - 1) * 20
+        _add_screen_button("EVENT %02d  •  %s" % [event_id, "CLASSIC COAST" if selected_season == 1 else "CITY NIGHT"], func(): selected_event = event_id; _start_race(), event_no == 1)
+    _add_screen_button("BACK TO SEASONS", _show_seasons, false)
+
+func _show_garage() -> void:
+    _show_screen("garage", "THE GARAGE", "YOUR STARTER PERFORMANCE COUPE")
+    _add_screen_button("REDLINE SPORT COUPE  •  OWNED", func(): _show_garage(), true)
+    _add_screen_button("UPGRADES  •  COMING IN CAREER PROGRESSION", func(): _show_garage(), false)
+    _add_screen_button("PAINT & WHEELS  •  COMING SOON", func(): _show_garage(), false)
+    _add_screen_button("BACK TO MAIN MENU", _show_main_menu, false)
+
+func _show_settings() -> void:
+    _show_screen("settings", "SETTINGS", "ANDROID LANDSCAPE • TOUCH CONTROLS")
+    _add_screen_button("CONTROLS  •  LEFT / RIGHT / BRAKE / GAS", func(): _show_settings(), true)
+    _add_screen_button("GRAPHICS  •  PERFORMANCE PROFILE", func(): _show_settings(), false)
+    _add_screen_button("BACK TO MAIN MENU", _show_main_menu, false)
+
+func _start_race() -> void:
+    current_screen = "race"
+    screen_root.visible = false
+    hud_root.visible = true
+    player.global_position = Vector3(0, 0.58, 7)
+    player.global_rotation = Vector3.ZERO
+    player.speed = 0.0
+    player.set_physics_process(true)
+    passed_checkpoints = 0
+    race_started = true
+    race_finished = false
+    elapsed = 0.0
+    result_label.text = "EVENT %02d  •  GET READY!" % selected_event
+    get_tree().paused = false
+
+func _show_pause() -> void:
+    if current_screen != "race":
+        return
+    get_tree().paused = true
+    _show_screen("pause", "RACE PAUSED", "EVENT %02d  •  TIME %05.2f S" % [selected_event, elapsed])
+    _add_screen_button("RESUME RACE", func(): get_tree().paused = false; screen_root.visible = false; current_screen = "race", true)
+    _add_screen_button("RESTART EVENT", _start_race, false)
+    _add_screen_button("QUIT TO MENU", func(): get_tree().paused = false; player.set_physics_process(false); hud_root.visible = false; _show_main_menu(), false)
+
+func _show_results() -> void:
+    player.set_physics_process(false)
+    hud_root.visible = false
+    _show_screen("results", "RACE COMPLETE", "EVENT %02d  •  FINISH TIME %05.2F SECONDS" % [selected_event, elapsed])
+    _add_screen_button("NEXT EVENT", func(): selected_event += 1; _start_race(), true)
+    _add_screen_button("RETRY", _start_race, false)
+    _add_screen_button("MAIN MENU", _show_main_menu, false)
+
+func _show_screen(screen_name: String, heading: String, subtitle: String) -> void:
+    if screen_root:
+        screen_root.queue_free()
+    current_screen = screen_name
+    screen_root = Control.new()
+    screen_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    screen_root.process_mode = Node.PROCESS_MODE_ALWAYS
+    ui_layer.add_child(screen_root)
+
+    var shade := ColorRect.new()
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shade.color = Color(0.015, 0.02, 0.03, 0.91)
+    screen_root.add_child(shade)
+
+    var panel := PanelContainer.new()
+    panel.anchor_left = 0.18
+    panel.anchor_right = 0.82
+    panel.anchor_top = 0.08
+    panel.anchor_bottom = 0.92
+    panel.add_theme_stylebox_override("panel", _panel_style())
+    screen_root.add_child(panel)
+
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation", 12)
+    panel.add_child(column)
+
+    var title := Label.new()
+    title.text = heading
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 38)
+    title.add_theme_color_override("font_color", Color(0.95, 0.12, 0.10))
+    column.add_child(title)
+
+    var sub := Label.new()
+    sub.text = subtitle
+    sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    sub.add_theme_font_size_override("font_size", 16)
+    sub.add_theme_color_override("font_color", Color(0.78, 0.81, 0.86))
+    column.add_child(sub)
+
+    var separator := HSeparator.new()
+    column.add_child(separator)
+    var spacer := Control.new()
+    spacer.custom_minimum_size.y = 8
+    column.add_child(spacer)
+
+func _add_screen_button(caption: String, callback: Callable, primary: bool) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(0, 54)
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _style_button(button, primary)
+    button.pressed.connect(callback)
+    screen_root.get_child(1).get_child(0).add_child(button)
+
+func _add_screen_footer(caption: String) -> void:
+    var footer := Label.new()
+    footer.text = caption
+    footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    footer.add_theme_font_size_override("font_size", 15)
+    footer.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
+    screen_root.get_child(1).get_child(0).add_child(footer)
+
+func _panel_style() -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.035, 0.045, 0.06, 0.98)
+    style.border_color = Color(0.48, 0.12, 0.10)
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(12)
+    style.content_margin_left = 28
+    style.content_margin_right = 28
+    style.content_margin_top = 22
+    style.content_margin_bottom = 22
+    return style
+
+func _style_button(button: Button, primary: bool) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.55, 0.035, 0.035) if primary else Color(0.09, 0.11, 0.14)
+    normal.border_color = Color(0.95, 0.22, 0.12) if primary else Color(0.42, 0.45, 0.5)
+    normal.set_border_width_all(2)
+    normal.set_corner_radius_all(8)
+    normal.content_margin_left = 18
+    normal.content_margin_right = 18
+    normal.content_margin_top = 8
+    normal.content_margin_bottom = 8
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", normal)
+    button.add_theme_stylebox_override("pressed", normal)
+    button.add_theme_color_override("font_color", Color(1, 1, 1))
+    button.add_theme_font_size_override("font_size", 21)
 
 func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, size: Vector2, action: String) -> void:
     var button := Button.new()

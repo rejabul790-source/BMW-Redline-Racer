@@ -401,7 +401,7 @@ func _style_button(button: Button, primary: bool) -> void:
     button.add_theme_color_override("font_color", Color(1, 1, 1))
     button.add_theme_font_size_override("font_size", 21)
 
-func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, size: Vector2, action: String) -> void:
+func _add_touch_button(layer: Control, caption: String, offset: Vector2, size: Vector2, action: String) -> void:
     var button := Button.new()
     button.text = caption
     button.custom_minimum_size = size

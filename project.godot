@@ -1,11 +1,11 @@
-; Engine configuration file.
+; BMW REDLINE RACER — Build 35 Premium Night Racing
 config_version=5
 
 [application]
 config/name="BMW Redline Racer"
 run/main_scene="res://Scenes/Main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
-config/description="Godot 4.4.1 Android racing prototype — staged development"
+config/description="Build 35 — premium red and gold 3D night racing experience"
 
 [display]
 window/size/viewport_width=1280
@@ -18,7 +18,7 @@ textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0.08, 0.11, 0.15, 1)
+environment/defaults/default_clear_color=Color(0.018, 0.028, 0.055, 1)
 
 [input]
 accelerate={

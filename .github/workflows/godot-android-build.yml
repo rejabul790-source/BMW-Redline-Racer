@@ -123,7 +123,12 @@ jobs:
         run: |
           set -euo pipefail
           godot --version
-          godot --headless --editor --path . --quit
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee godot-validation.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' godot-validation.log; then
+            echo "Godot project validation reported script errors."
+            exit 1
+          fi
 
       - name: Export Android APK
         shell: bash
@@ -131,7 +136,12 @@ jobs:
           set -euo pipefail
           mkdir -p build
           test -s "$HOME/.android/debug.keystore"
-          godot --headless --verbose --path . --export-debug "Android" build/BMW-Redline-Racer.apk
+          set -o pipefail
+          godot --headless --verbose --path . --export-debug "Android" build/BMW-Redline-Racer.apk 2>&1 | tee godot-export.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' godot-export.log; then
+            echo "Godot Android export reported script errors."
+            exit 1
+          fi
           test -s build/BMW-Redline-Racer.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging build/BMW-Redline-Racer.apk | grep -F "com.risetowin.bmwredlineracer"
           ls -lh build/BMW-Redline-Racer.apk

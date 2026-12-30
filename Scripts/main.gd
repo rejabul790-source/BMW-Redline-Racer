@@ -42,6 +42,11 @@ func _process(delta: float) -> void:
         speed_label.text = "%03d" % int(absf(player.speed) * 3.6)
     if timer_label:
         timer_label.text = _time_string(race_time)
+    if race_active and not race_done:
+        for i in range(ai_cars.size()):
+            ai_cars[i].position.z -= (18.0 + float(i) * 3.0) * delta
+            if ai_cars[i].position.z < -285.0:
+                ai_cars[i].position.z = 8.0 + float(i) * 3.0
     if lap_label:
         lap_label.text = "CHECKPOINT  %02d / 08" % mini(passed, 8)
     if race_active and passed >= 8 and not race_done:
@@ -71,6 +76,14 @@ func _build_world() -> void:
     ground_mat.albedo_color = Color(0.025, 0.075, 0.065)
     ground.material_override = ground_mat
     add_child(ground)
+    var floor_body := StaticBody3D.new()
+    floor_body.position = Vector3(0, -0.5, -100)
+    var floor_collision := CollisionShape3D.new()
+    var floor_shape := BoxShape3D.new()
+    floor_shape.size = Vector3(240, 1.0, 260)
+    floor_collision.shape = floor_shape
+    floor_body.add_child(floor_collision)
+    add_child(floor_body)
     for i in range(22):
         var h := randf_range(8.0, 28.0)
         var w := randf_range(5.0, 12.0)

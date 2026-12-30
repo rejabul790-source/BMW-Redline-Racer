@@ -1,33 +1,45 @@
 # BMW Redline Racer — A-to-Z Repository Audit
 
-Audit date: 2026-12-28
+Audit date: 2026-12-30  
+Repository: rejabul790-source/BMW-Redline-Racer (main)  
 Engine: Godot 4.4.1 / GDScript. Android-first.
-Scope: stable playable race game first; open-world expansion only after the core game is tested.
 
-## Repository and build audit
-- Repository: rejabul790-source/BMW-Redline-Racer; default branch main.
-- Active project is Godot. Unity workflow and Unity-only starter files are being removed; do not use Unity Engine or Unity licensing for this game.
-- Latest inspected Actions run #23 (commit 551567c171c8e9f2e76a7e237fca9154601a83b1) passed checkout, Java 17, Android SDK package installation, Godot 4.4.1/template installation, temporary debug-keystore creation, SDK path setup, and headless project validation.
-- It failed only at Android APK export: Godot reported "Cannot export project with preset Android due to configuration errors". The ADB daemon refusal is a headless-runner notice, not the failing command.
-- Root cause addressed in the CI workflow: explicitly inject the CI debug keystore path, alias and password into the Android export preset before export. Previously the preset only had package/signed=true and relied on environment variables that did not resolve the preset's signing configuration in this run.
-- The workflow now checks the APK exists and checks the package ID using Android aapt before uploading it.
+## Verified repository facts
+- Repository contains a Godot project, Android export preset, one main scene, two GDScript files and one GitHub Actions workflow.
+- project.godot has ETC2/ASTC texture import enabled.
+- Android export preset uses arm64-v8a and package ID com.risetowin.bmwredlineracer.
+- GitHub repository description is stale and incorrectly says Unity 3D; repository metadata still needs correction to Godot 4.4.1.
+- No Unity engine or Unity Ads integration is needed for this Godot project.
 
-## Current playable prototype
-- Procedural 12-segment road, collision ground, placeholder red sports car, chase camera.
-- Keyboard and touch controls, speed HUD, ten sequential checkpoint triggers and finish timer.
-- This is a prototype/vertical slice, not a complete commercial game.
+## Latest cloud build evidence
+- Actions run #28, commit 9d8d7f4389bbc4f5a513df4b70558e2a197b6b02: SUCCESS.
+- Java 17, Android SDK packages, Godot 4.4.1/templates, CI debug keystore, signing preset injection, SDK path configuration, headless project validation, Android APK export and artifact upload all passed.
+- Artifact BMW-Redline-Racer-APK: 26,706,471 bytes; SHA-256 c92c7e6144fdd36fd526f4b62676a71a4dacfcf60658e89b7c51e973fcf2471e.
+- This is a CI debug APK. No physical Android installation/gameplay test has been performed or verified.
 
-## Remaining game work
-- Improve vehicle physics, handling, collision boundaries and reset/recovery.
-- Add countdown, start/finish logic, restart, pause/resume, main menu and results.
-- Add saved best times, progression and rewards.
-- Test touch controls across Android aspect ratios/orientations.
-- Replace placeholder vehicle with original or properly licensed 3D art; do not use BMW marks without permission.
-- Add audio, traffic/rival AI, garage, upgrades and race modes.
-- Only then plan optimized open-world regions, streaming, LOD, traffic density and mobile performance.
+## Current implemented prototype
+- Procedural 12-segment straight road (not an open world).
+- Placeholder red block-style car with basic acceleration/braking/steering.
+- Chase camera.
+- Keyboard and on-screen touch controls.
+- Speed HUD.
+- Ten sequential checkpoint triggers and a timer.
+- This is an early prototype; not a complete game.
 
-## Release checks
-- Clean install/upgrade install, offline behavior, persistence, crash and thermal testing on a real Android device.
-- Secure release keystore owned by the user for release APK/AAB. Never commit release signing secrets.
-- Verify APK/AAB, package ID, version, permissions, privacy policy and store assets.
-- Record commit SHA, Actions run URL, artifact size, engine/toolchain versions and actual device test evidence. Never claim device testing unless performed.
+## Confirmed gaps
+- No main menu, event selection, garage, pause, restart, results screen or persistent progression.
+- No polished vehicle model, suspension/wheel physics, robust track boundaries, respawn or camera collision handling.
+- No AI rivals, traffic, audio suite, upgrades, rewards, race mode variety or 70+ event content.
+- No open-world regions, streaming, LOD or mobile profiling.
+- No physical-device QA evidence, release keystore, release-signed APK/AAB or Play Store readiness evidence.
+
+## Required next sequence
+1. Maintain the full game design specification in Docs/GAME_DESIGN.md.
+2. Implement one complete race loop: menu → event → countdown → race → finish → results → retry/continue.
+3. Add pause/restart, safe respawn and local save.
+4. Validate every feature using Docs/VERIFICATION_GATES.md.
+5. Build only after project validation and static checks pass.
+6. Install and test the APK on a physical Android device; record evidence.
+7. Add garage/content/AI and only then plan open-world expansion.
+
+Never claim a feature, build or device test is complete without recorded evidence.

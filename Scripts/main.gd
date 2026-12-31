@@ -239,7 +239,8 @@ func _show_home() -> void:
 func _show_seasons() -> void:
     _show_screen("SELECT SEASON", "CHOOSE YOUR RACING CAMPAIGN")
     for s in range(1, 4):
-        var name := ["", "CLASSIC ROADS", "NIGHT RUNS", "EXTREME SERIES"][s]
+        var season_names: Array[String] = ["", "CLASSIC ROADS", "NIGHT RUNS", "EXTREME SERIES"]
+        var name: String = season_names[s]
         _screen_button("SEASON %d  •  %s  •  EVENTS %02d–%02d" % [s, name, (s - 1) * 20 + 1, mini(s * 20, 70)], func(): selected_season = s; _show_events(), s == 1)
     _screen_button("BACK", _show_home, false)
 

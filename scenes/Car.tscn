@@ -1,17 +1,39 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/PlayerCar.gd" id="1"]
 [sub_resource type="BoxShape3D" id="chassis"]
 size = Vector3(1.9, 0.7, 4.2)
 [sub_resource type="StandardMaterial3D" id="body_mat"]
-albedo_color = Color(0.75, 0.05, 0.08, 1)
-metallic = 0.85
-roughness = 0.2
+albedo_color = Color(0.72, 0.025, 0.045, 1)
+metallic = 0.82
+roughness = 0.22
 [sub_resource type="BoxMesh" id="body_mesh"]
 material = SubResource("body_mat")
 size = Vector3(1.9, 0.6, 4.2)
+[sub_resource type="StandardMaterial3D" id="glass_mat"]
+albedo_color = Color(0.025, 0.09, 0.15, 1)
+metallic = 0.65
+roughness = 0.12
 [sub_resource type="BoxMesh" id="cabin_mesh"]
-size = Vector3(1.5, 0.5, 1.8)
+material = SubResource("glass_mat")
+size = Vector3(1.5, 0.52, 1.85)
+[sub_resource type="StandardMaterial3D" id="trim_mat"]
+albedo_color = Color(0.025, 0.03, 0.045, 1)
+metallic = 0.7
+roughness = 0.32
+[sub_resource type="BoxMesh" id="spoiler_mesh"]
+material = SubResource("trim_mat")
+size = Vector3(1.85, 0.12, 0.28)
+[sub_resource type="StandardMaterial3D" id="light_mat"]
+albedo_color = Color(1.0, 0.82, 0.45, 1)
+emission_enabled = true
+emission = Color(1.0, 0.55, 0.12, 1)
+[sub_resource type="BoxMesh" id="headlight_mesh"]
+material = SubResource("light_mat")
+size = Vector3(0.42, 0.12, 0.08)
+[sub_resource type="StandardMaterial3D" id="wheel_mat"]
+albedo_color = Color(0.018, 0.02, 0.025, 1)
+roughness = 0.92
 
 [node name="Car" type="VehicleBody3D"]
 mass = 1350.0
@@ -23,34 +45,47 @@ shape = SubResource("chassis")
 position = Vector3(0, 0.55, 0)
 mesh = SubResource("body_mesh")
 [node name="CabinMesh" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.05, -0.1)
+position = Vector3(0, 1.04, -0.1)
 mesh = SubResource("cabin_mesh")
+[node name="RearSpoiler" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.91, 1.92)
+mesh = SubResource("spoiler_mesh")
+[node name="HeadlightLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.58, 0.72, -2.12)
+mesh = SubResource("headlight_mesh")
+[node name="HeadlightRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.58, 0.72, -2.12)
+mesh = SubResource("headlight_mesh")
 [node name="WheelFL" type="VehicleWheel3D" parent="."]
 position = Vector3(-0.95, 0.35, -1.35)
 use_as_steering = true
-wheel_radius = 0.38
-wheel_rest_length = 0.15
-wheel_friction_slip = 3.0
+wheel_radius = 0.42
+wheel_rest_length = 0.2
+wheel_friction_slip = 4.0
+wheel_suspension_stiffness = 28.0
 [node name="WheelFR" type="VehicleWheel3D" parent="."]
 position = Vector3(0.95, 0.35, -1.35)
 use_as_steering = true
-wheel_radius = 0.38
-wheel_rest_length = 0.15
-wheel_friction_slip = 3.0
+wheel_radius = 0.42
+wheel_rest_length = 0.2
+wheel_friction_slip = 4.0
+wheel_suspension_stiffness = 28.0
 [node name="WheelRL" type="VehicleWheel3D" parent="."]
 position = Vector3(-0.95, 0.35, 1.35)
 use_as_traction = true
-wheel_radius = 0.38
-wheel_rest_length = 0.15
-wheel_friction_slip = 3.2
+wheel_radius = 0.42
+wheel_rest_length = 0.2
+wheel_friction_slip = 4.2
+wheel_suspension_stiffness = 28.0
 [node name="WheelRR" type="VehicleWheel3D" parent="."]
 position = Vector3(0.95, 0.35, 1.35)
 use_as_traction = true
-wheel_radius = 0.38
-wheel_rest_length = 0.15
-wheel_friction_slip = 3.2
+wheel_radius = 0.42
+wheel_rest_length = 0.2
+wheel_friction_slip = 4.2
+wheel_suspension_stiffness = 28.0
 [node name="ChaseCamera" type="Camera3D" parent="."]
-position = Vector3(0, 2.6, 6.5)
-rotation_degrees = Vector3(-17, 0, 0)
-fov = 68.0
+position = Vector3(0, 3.8, 8.2)
+rotation_degrees = Vector3(-20, 0, 0)
+fov = 72.0
 current = true

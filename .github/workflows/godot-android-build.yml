@@ -8,6 +8,9 @@ on:
       - 'project.godot'
       - 'Scenes/**'
       - 'Scripts/**'
+      - 'scenes/**'
+      - 'scripts/**'
+      - 'icon.svg'
       - 'export_presets.cfg'
       - '.github/workflows/godot-android-build.yml'
 

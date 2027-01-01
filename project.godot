@@ -1,11 +1,11 @@
-; BMW Redline Racer - Build 45
+; BMW Redline Racer - Build 46
 config_version=5
 
 [application]
 config/name="BMW Redline Racer"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
-config/description="BMW Redline Racer - Build 45 handling and mobile presentation update"
+config/description="BMW Redline Racer - Build 46 handling and mobile presentation update"
 config/icon="res://icon.svg"
 
 [display]

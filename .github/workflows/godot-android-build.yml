@@ -5,14 +5,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'project.godot'
-      - 'Scenes/**'
-      - 'Scripts/**'
-      - 'scenes/**'
-      - 'scripts/**'
-      - 'icon.svg'
-      - 'export_presets.cfg'
-      - '.github/workflows/godot-android-build.yml'
+      - 'build-trigger.txt'
 
 permissions:
   contents: read

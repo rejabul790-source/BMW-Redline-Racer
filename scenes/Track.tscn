@@ -1,41 +1,43 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/Track.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/Checkpoint.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/Car.tscn" id="3"]
 [sub_resource type="StandardMaterial3D" id="road_mat"]
-albedo_color = Color(0.055, 0.065, 0.078, 1)
-roughness = 0.88
+albedo_color = Color(0.045, 0.055, 0.072, 1)
+metallic = 0.12
+roughness = 0.82
 [sub_resource type="StandardMaterial3D" id="ground_mat"]
-albedo_color = Color(0.025, 0.075, 0.065, 1)
+albedo_color = Color(0.018, 0.085, 0.065, 1)
+roughness = 1.0
 [sub_resource type="BoxShape3D" id="ground_shape"]
-size = Vector3(180, 1, 220)
+size = Vector3(260, 1, 300)
 [sub_resource type="BoxMesh" id="ground_mesh"]
 material = SubResource("ground_mat")
-size = Vector3(180, 0.5, 220)
-[sub_resource type="BoxMesh" id="road_mesh"]
+size = Vector3(260, 0.5, 300)
+[sub_resource type="BoxShape3D" id="horizontal_road_shape"]
+size = Vector3(70, 0.35, 18)
+[sub_resource type="BoxMesh" id="horizontal_road_mesh"]
 material = SubResource("road_mat")
-size = Vector3(80, 0.22, 18)
+size = Vector3(70, 0.35, 18)
+[sub_resource type="BoxShape3D" id="vertical_road_shape"]
+size = Vector3(18, 0.35, 200)
+[sub_resource type="BoxMesh" id="vertical_road_mesh"]
+material = SubResource("road_mat")
+size = Vector3(18, 0.35, 200)
 [sub_resource type="StandardMaterial3D" id="line_mat"]
-albedo_color = Color(1, 0.78, 0.12, 1)
+albedo_color = Color(1, 0.76, 0.08, 1)
 emission_enabled = true
-emission = Color(0.45, 0.22, 0.01, 1)
+emission = Color(0.7, 0.36, 0.01, 1)
 [sub_resource type="BoxMesh" id="line_mesh"]
 material = SubResource("line_mat")
-size = Vector3(1.0, 0.045, 65.0)
-[sub_resource type="StandardMaterial3D" id="rail_mat"]
-albedo_color = Color(0.72, 0.76, 0.82, 1)
-metallic = 0.72
-roughness = 0.28
-[sub_resource type="BoxMesh" id="rail_mesh"]
-material = SubResource("rail_mat")
-size = Vector3(82, 0.8, 0.65)
+size = Vector3(0.45, 0.05, 180)
 [sub_resource type="Environment" id="race_environment"]
 background_mode = 1
-background_color = Color(0.025, 0.045, 0.085, 1)
+background_color = Color(0.012, 0.025, 0.055, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.52, 0.61, 0.78, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.55, 0.64, 0.82, 1)
+ambient_light_energy = 0.9
 tonemap_mode = 2
 
 [node name="Track" type="Node3D"]
@@ -45,83 +47,84 @@ total_laps = 3
 environment = SubResource("race_environment")
 [node name="SunLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -32, 0)
-light_energy = 1.25
+light_energy = 1.4
 shadow_enabled = true
+[node name="FillLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 18, 0)
+light_color = Color(0.3, 0.48, 1, 1)
+light_energy = 1.1
+omni_range = 110.0
 [node name="Ground" type="StaticBody3D" parent="."]
-position = Vector3(0, -0.55, -55)
+position = Vector3(0, -0.55, 0)
 [node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("ground_shape")
 [node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
 mesh = SubResource("ground_mesh")
-[node name="RoadTop" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.05, -140)
-mesh = SubResource("road_mesh")
-[node name="RoadRight" type="MeshInstance3D" parent="."]
-position = Vector3(30, -0.05, -60)
-rotation_degrees = Vector3(0, 90, 0)
-mesh = SubResource("road_mesh")
-[node name="RoadBottom" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.05, 20)
-mesh = SubResource("road_mesh")
-[node name="RoadLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-30, -0.05, -60)
-rotation_degrees = Vector3(0, 90, 0)
-mesh = SubResource("road_mesh")
-[node name="TopCenterLine" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.075, -140)
+[node name="RoadBottom" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.05, 100)
+[node name="Collision" type="CollisionShape3D" parent="RoadBottom"]
+shape = SubResource("horizontal_road_shape")
+[node name="Mesh" type="MeshInstance3D" parent="RoadBottom"]
+mesh = SubResource("horizontal_road_mesh")
+[node name="RoadTop" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.05, -100)
+[node name="Collision" type="CollisionShape3D" parent="RoadTop"]
+shape = SubResource("horizontal_road_shape")
+[node name="Mesh" type="MeshInstance3D" parent="RoadTop"]
+mesh = SubResource("horizontal_road_mesh")
+[node name="RoadRight" type="StaticBody3D" parent="."]
+position = Vector3(35, -0.05, 0)
+[node name="Collision" type="CollisionShape3D" parent="RoadRight"]
+shape = SubResource("vertical_road_shape")
+[node name="Mesh" type="MeshInstance3D" parent="RoadRight"]
+mesh = SubResource("vertical_road_mesh")
+[node name="RoadLeft" type="StaticBody3D" parent="."]
+position = Vector3(-35, -0.05, 0)
+[node name="Collision" type="CollisionShape3D" parent="RoadLeft"]
+shape = SubResource("vertical_road_shape")
+[node name="Mesh" type="MeshInstance3D" parent="RoadLeft"]
+mesh = SubResource("vertical_road_mesh")
+[node name="CenterLineRight" type="MeshInstance3D" parent="."]
+position = Vector3(35, 0.16, 0)
 mesh = SubResource("line_mesh")
-[node name="BottomCenterLine" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.075, 20)
+[node name="CenterLineLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-35, 0.16, 0)
 mesh = SubResource("line_mesh")
-[node name="RightCenterLine" type="MeshInstance3D" parent="."]
-position = Vector3(30, 0.075, -60)
-rotation_degrees = Vector3(0, 90, 0)
-mesh = SubResource("line_mesh")
-[node name="LeftCenterLine" type="MeshInstance3D" parent="."]
-position = Vector3(-30, 0.075, -60)
+[node name="CenterLineTop" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, -100)
 rotation_degrees = Vector3(0, 90, 0)
 mesh = SubResource("line_mesh")
-[node name="TopBarrier" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.35, -150)
-mesh = SubResource("rail_mesh")
-[node name="BottomBarrier" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.35, 30)
-mesh = SubResource("rail_mesh")
-[node name="RightBarrier" type="MeshInstance3D" parent="."]
-position = Vector3(40, 0.35, -60)
+[node name="CenterLineBottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.16, 100)
 rotation_degrees = Vector3(0, 90, 0)
-mesh = SubResource("rail_mesh")
-[node name="LeftBarrier" type="MeshInstance3D" parent="."]
-position = Vector3(-40, 0.35, -60)
-rotation_degrees = Vector3(0, 90, 0)
-mesh = SubResource("rail_mesh")
+mesh = SubResource("line_mesh")
 [node name="Car" parent="." instance=ExtResource("3")]
-position = Vector3(0, 0.0, 10)
+position = Vector3(0, 0.0, 88)
 [node name="AICars" type="Node3D" parent="."]
 [node name="CP1" parent="." instance=ExtResource("2")]
-position = Vector3(30, 2.5, -60)
+position = Vector3(35, 2.5, 0)
 rotation_degrees = Vector3(0, 90, 0)
 [node name="CP2" parent="." instance=ExtResource("2")]
-position = Vector3(0, 2.5, -140)
+position = Vector3(0, 2.5, -100)
 [node name="CP3" parent="." instance=ExtResource("2")]
-position = Vector3(-30, 2.5, -60)
+position = Vector3(-35, 2.5, 0)
 rotation_degrees = Vector3(0, 90, 0)
 [node name="CP4" parent="." instance=ExtResource("2")]
-position = Vector3(0, 2.5, 20)
+position = Vector3(0, 2.5, 100)
 [node name="AIPath" type="Node3D" parent="."]
 [node name="P1" type="Marker3D" parent="AIPath"]
-position = Vector3(0, 0, 10)
+position = Vector3(0, 0, 88)
 [node name="P2" type="Marker3D" parent="AIPath"]
-position = Vector3(30, 0, 10)
+position = Vector3(35, 0, 88)
 [node name="P3" type="Marker3D" parent="AIPath"]
-position = Vector3(30, 0, -60)
+position = Vector3(35, 0, 0)
 [node name="P4" type="Marker3D" parent="AIPath"]
-position = Vector3(30, 0, -140)
+position = Vector3(35, 0, -100)
 [node name="P5" type="Marker3D" parent="AIPath"]
-position = Vector3(0, 0, -140)
+position = Vector3(0, 0, -100)
 [node name="P6" type="Marker3D" parent="AIPath"]
-position = Vector3(-30, 0, -140)
+position = Vector3(-35, 0, -100)
 [node name="P7" type="Marker3D" parent="AIPath"]
-position = Vector3(-30, 0, -60)
+position = Vector3(-35, 0, 0)
 [node name="P8" type="Marker3D" parent="AIPath"]
-position = Vector3(-30, 0, 10)
+position = Vector3(-35, 0, 88)

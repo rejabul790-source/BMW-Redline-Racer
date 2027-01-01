@@ -1,1 +1,1 @@
-Build 45 trigger: handling, car design, landscape mobile layout.
+Build 46 full redesign: continuous circuit, generated city scenery, detailed sports car, premium HUD, touch controls, runtime smoke test.

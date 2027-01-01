@@ -1,0 +1,4 @@
+BMW Redline Racer Build 44 trigger
+Android versionCode=44
+Android versionName=0.44.0
+Visible changes: new race environment, directional lighting, emissive yellow center lines, metallic track barriers, BUILD 44 HUD badge.

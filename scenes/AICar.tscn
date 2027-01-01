@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/AICar.gd" id="1"]
+[sub_resource type="BoxShape3D" id="ai_chassis"]
+size = Vector3(1.85, 0.65, 4.0)
+[sub_resource type="StandardMaterial3D" id="ai_mat"]
+albedo_color = Color(0.12, 0.18, 0.28, 1)
+metallic = 0.7
+roughness = 0.3
+[sub_resource type="BoxMesh" id="ai_mesh"]
+material = SubResource("ai_mat")
+size = Vector3(1.85, 0.55, 4.0)
+[sub_resource type="BoxMesh" id="ai_cabin"]
+size = Vector3(1.45, 0.45, 1.7)
+
+[node name="AICar" type="VehicleBody3D"]
+mass = 1300.0
+script = ExtResource("1")
+[node name="ChassisShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("ai_chassis")
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("ai_mesh")
+[node name="CabinMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.98, -0.1)
+mesh = SubResource("ai_cabin")
+[node name="WheelFL" type="VehicleWheel3D" parent="."]
+position = Vector3(-0.92, 0.33, -1.28)
+use_as_steering = true
+wheel_radius = 0.36
+wheel_rest_length = 0.15
+wheel_friction_slip = 2.8
+[node name="WheelFR" type="VehicleWheel3D" parent="."]
+position = Vector3(0.92, 0.33, -1.28)
+use_as_steering = true
+wheel_radius = 0.36
+wheel_rest_length = 0.15
+wheel_friction_slip = 2.8
+[node name="WheelRL" type="VehicleWheel3D" parent="."]
+position = Vector3(-0.92, 0.33, 1.28)
+use_as_traction = true
+wheel_radius = 0.36
+wheel_rest_length = 0.15
+wheel_friction_slip = 3.0
+[node name="WheelRR" type="VehicleWheel3D" parent="."]
+position = Vector3(0.92, 0.33, 1.28)
+use_as_traction = true
+wheel_radius = 0.36
+wheel_rest_length = 0.15
+wheel_friction_slip = 3.0

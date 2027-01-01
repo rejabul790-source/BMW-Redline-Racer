@@ -1,24 +1,18 @@
-; BMW REDLINE RACER — Build 35 Premium Night Racing
+; BMW Redline Racer - Build 41
 config_version=5
 
 [application]
 config/name="BMW Redline Racer"
-run/main_scene="res://Scenes/Main.tscn"
+run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
-config/description="Build 35 — premium red and gold 3D night racing experience"
+config/description="BMW Redline Racer - playable 3D circuit racing prototype"
+config/icon="res://icon.svg"
 
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/handheld/orientation=1
 window/stretch/mode="canvas_items"
-
-[rendering]
-textures/vram_compression/import_etc2_astc=true
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0.018, 0.028, 0.055, 1)
 
 [input]
 accelerate={
@@ -37,3 +31,9 @@ steer_right={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194313)]
 }
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.018, 0.028, 0.055, 1)

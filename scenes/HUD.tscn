@@ -10,7 +10,7 @@ offset_right = 790.0
 offset_bottom = 58.0
 theme_override_colors/font_color = Color(1, 0.72, 0.22, 1)
 theme_override_font_sizes/font_size = 26
-text = "REDLINE RACER  |  BUILD 44"
+text = "REDLINE RACER  |  BUILD 45"
 [node name="SpeedLabel" type="Label" parent="."]
 offset_left = 20.0
 offset_top = 20.0

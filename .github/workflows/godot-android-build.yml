@@ -126,6 +126,17 @@ jobs:
             exit 1
           fi
 
+      - name: Runtime smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          timeout 25s godot --headless --path . --quit-after 180 2>&1 | tee godot-runtime-smoke.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Invalid call|Invalid get index|Node not found|Failed to load' godot-runtime-smoke.log; then
+            echo "Runtime smoke test reported a game error."
+            exit 1
+          fi
+
       - name: Export Android APK
         shell: bash
         run: |

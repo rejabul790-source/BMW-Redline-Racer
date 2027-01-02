@@ -1,1 +1,1 @@
-Build 46 full redesign: continuous circuit, generated city scenery, detailed sports car, premium HUD, touch controls, runtime smoke test.
+Build 47 A-to-Z validation build: project identity update, HUD build label update, validate Godot project, run runtime smoke test, export Android APK. Audit findings: duplicate legacy scene/script paths and legacy CharacterBody3D player script remain for review; do not claim gameplay completion from CI build alone.
